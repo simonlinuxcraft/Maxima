@@ -893,6 +893,7 @@ pub(crate) async fn check_wine_validity() -> Result<bool, NativeError> {
 pub(crate) async fn get_lutris_runtimes() -> Result<Vec<LutrisRuntime>, WineError> {
     let client = reqwest::Client::builder()
         .user_agent("ArmchairDevelopers/Maxima")
+        .timeout(std::time::Duration::from_secs(10))
         .build()?;
     let res = client.get("https://lutris.net/api/runtimes").send().await?;
     let res = res.error_for_status()?;
