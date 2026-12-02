@@ -41,7 +41,7 @@ use crate::util::{
 // and proton-cachyos that is already on the machine, so nobody is pushed into a
 // download for a build they already have. Users who want a specific one point
 // the custom Proton setting at it.
-const PROTON_TAG: &str = "GE-Proton10-34";
+const PROTON_TAG: &str = "GE-Proton11-14";
 
 lazy_static! {
     // MAXIMA-LINUX-PORT-MOD 2026-05-24: cache last logged proton choice so
