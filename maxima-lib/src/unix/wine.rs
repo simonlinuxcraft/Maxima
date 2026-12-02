@@ -206,8 +206,10 @@ fn expand_tilde(s: &str) -> PathBuf {
 // a usable Proton present.
 fn auto_detect_system_proton() -> Option<PathBuf> {
     if let Ok(guard) = AUTO_PROTON.lock() {
-        if let Some(cached) = guard.as_ref() {
-            return cached.clone();
+        match guard.as_ref() {
+            Some(Some(p)) if is_valid_proton_layout(p) => return Some(p.clone()),
+            Some(None) => return None,
+            _ => {}
         }
     }
     let result = compute_auto_detect_system_proton();
