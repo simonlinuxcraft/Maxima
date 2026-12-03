@@ -1222,17 +1222,21 @@ pub async fn run_wine_command<I: IntoIterator<Item = T>, T: AsRef<OsStr>>(
     } else if want_output {
         child
             .stdout(Stdio::piped())
-            // MAXIMA-LINUX-PORT-MOD: silence stderr so Wine/umu fixme spam
-            // does not leak into the parent terminal (matches Windows-side
-            // GUI behaviour where helper subprocesses are silent).
-            .stderr(Stdio::null());
+            // MAXIMA-LINUX-PORT-MOD: stderr is dropped on success (Wine fixme
+            // noise) and its tail goes into the error on failure.
+            .stderr(Stdio::piped());
         if helper_timeout.is_some() {
             child.kill_on_drop(true);
         }
         let spawned = child.spawn()?;
         let output = wait_output_bounded(spawned, helper_timeout, &wine_path, &arg_log).await?;
-        output_str = String::from_utf8_lossy(&output.stdout).to_string();
         status = output.status;
+        output_str = if status.success() {
+            String::from_utf8_lossy(&output.stdout).to_string()
+        } else {
+            let tail = &output.stderr[output.stderr.len().saturating_sub(4096)..];
+            String::from_utf8_lossy(tail).to_string()
+        };
     } else {
         // MAXIMA-LINUX-PORT-MOD: capture stderr only for failure diagnostics.
         // Stdout stays null (no useful stdout in the inject path; surfacing
